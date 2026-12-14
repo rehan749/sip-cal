@@ -1,0 +1,462 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Finowings | Modern SIP Wealth Calculator</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    body {
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+      background: radial-gradient(circle at top right, #eff6ff 0%, #f8fafc 45%, #f1f5f9 100%);
+    }
+    input[type="range"] {
+      -webkit-appearance: none;
+      appearance: none;
+      height: 6px;
+      border-radius: 999px;
+      background: #e2e8f0;
+      outline: none;
+    }
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      background: #0f2744;
+      border: 3px solid #ffffff;
+      box-shadow: 0 1px 4px rgba(15, 39, 68, 0.35);
+      cursor: pointer;
+      transition: transform 0.15s ease;
+    }
+    input[type="range"]::-webkit-slider-thumb:hover {
+      transform: scale(1.12);
+    }
+  </style>
+</head>
+<body class="text-slate-800 min-h-screen antialiased">
+  <!-- Top Navigation -->
+  <header class="sticky top-0 z-20 backdrop-blur-md bg-white/85 border-b border-slate-200/80">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-4">
+      <div class="flex items-center gap-3">
+        <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-[#0f2744] to-[#2563eb] flex items-center justify-center text-white font-extrabold text-sm shadow-sm">
+          FW
+        </div>
+        <div>
+          <div class="flex items-center gap-2">
+            <span class="font-bold text-slate-900 tracking-tight">Finowings</span>
+            <span class="hidden sm:inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-semibold bg-blue-50 text-blue-700 border border-blue-200">Interactive Prototype</span>
+          </div>
+          <p class="text-xs text-slate-500">Systematic Investment Plan (SIP) Calculator</p>
+        </div>
+      </div>
+      <div class="flex items-center gap-2">
+        <span class="text-xs font-medium text-emerald-700 bg-emerald-50 border border-emerald-200 px-2.5 py-1 rounded-full">
+          Illustrative Only
+        </span>
+      </div>
+    </div>
+  </header>
+
+  <main class="max-w-6xl mx-auto px-4 sm:px-6 py-6 sm:py-8 space-y-6">
+    <!-- Hero + Quick Test Cases -->
+    <section class="flex flex-col md:flex-row md:items-end justify-between gap-4">
+      <div>
+        <h1 class="text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight">Plan Your Monthly SIP Growth</h1>
+        <p class="text-sm text-slate-600 mt-1">Adjust monthly investment, expected return, tenure, or optional annual step-up to see illustrative projections.</p>
+      </div>
+      <div class="flex flex-wrap items-center gap-2">
+        <span class="text-xs font-semibold text-slate-500 mr-1">Test Presets:</span>
+        <button type="button" data-preset="1" class="preset-btn px-3 py-1.5 text-xs font-semibold rounded-lg bg-white hover:bg-blue-50 text-slate-700 hover:text-[#0f2744] border border-slate-200 shadow-sm transition">
+          ₹5k · 12% · 10Y
+        </button>
+        <button type="button" data-preset="2" class="preset-btn px-3 py-1.5 text-xs font-semibold rounded-lg bg-white hover:bg-blue-50 text-slate-700 hover:text-[#0f2744] border border-slate-200 shadow-sm transition">
+          ₹10k · 15% · 15Y
+        </button>
+        <button type="button" data-preset="3" class="preset-btn px-3 py-1.5 text-xs font-semibold rounded-lg bg-white hover:bg-blue-50 text-slate-700 hover:text-[#0f2744] border border-slate-200 shadow-sm transition">
+          ₹2.5k · 8% · 5Y
+        </button>
+      </div>
+    </section>
+
+    <!-- Main Calculator Card -->
+    <section class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+      <!-- Left: Controls -->
+      <div class="lg:col-span-5 bg-white rounded-2xl border border-slate-200/90 p-5 sm:p-6 shadow-sm space-y-6">
+        <!-- Monthly SIP -->
+        <div>
+          <div class="flex justify-between items-center mb-2.5">
+            <label for="sipAmountInput" class="text-sm font-semibold text-slate-700">Monthly Investment</label>
+            <div class="flex items-center bg-slate-50 border border-slate-200 rounded-xl px-3 py-1.5 focus-within:ring-2 focus-within:ring-blue-500 focus-within:bg-white">
+              <span class="text-sm font-semibold text-slate-400 mr-1">₹</span>
+              <input id="sipAmountInput" type="number" min="500" max="500000" step="500" value="5000"
+                class="w-24 text-right font-bold text-[#0f2744] bg-transparent text-sm focus:outline-none" />
+            </div>
+          </div>
+          <input id="sipAmountSlider" type="range" min="500" max="100000" step="500" value="5000" class="w-full" />
+          <div class="flex justify-between text-[11px] font-medium text-slate-400 mt-1.5">
+            <span>₹500</span><span>₹50,000</span><span>₹1,00,000</span>
+          </div>
+        </div>
+
+        <!-- Expected Return -->
+        <div>
+          <div class="flex justify-between items-center mb-2.5">
+            <label for="returnRateInput" class="text-sm font-semibold text-slate-700">Expected Return (p.a.)</label>
+            <div class="flex items-center bg-slate-50 border border-slate-200 rounded-xl px-3 py-1.5 focus-within:ring-2 focus-within:ring-blue-500 focus-within:bg-white">
+              <input id="returnRateInput" type="number" min="1" max="30" step="0.5" value="12"
+                class="w-16 text-right font-bold text-[#0f2744] bg-transparent text-sm focus:outline-none" />
+              <span class="text-sm font-semibold text-slate-400 ml-1">%</span>
+            </div>
+          </div>
+          <input id="returnRateSlider" type="range" min="1" max="30" step="0.5" value="12" class="w-full" />
+          <div class="flex justify-between text-[11px] font-medium text-slate-400 mt-1.5">
+            <span>1%</span><span>15%</span><span>30%</span>
+          </div>
+        </div>
+
+        <!-- Tenure -->
+        <div>
+          <div class="flex justify-between items-center mb-2.5">
+            <label for="tenureInput" class="text-sm font-semibold text-slate-700">Time Period</label>
+            <div class="flex items-center bg-slate-50 border border-slate-200 rounded-xl px-3 py-1.5 focus-within:ring-2 focus-within:ring-blue-500 focus-within:bg-white">
+              <input id="tenureInput" type="number" min="1" max="40" step="1" value="10"
+                class="w-16 text-right font-bold text-[#0f2744] bg-transparent text-sm focus:outline-none" />
+              <span class="text-xs font-semibold text-slate-400 ml-1.5">Yrs</span>
+            </div>
+          </div>
+          <input id="tenureSlider" type="range" min="1" max="40" step="1" value="10" class="w-full" />
+          <div class="flex justify-between text-[11px] font-medium text-slate-400 mt-1.5">
+            <span>1 Yr</span><span>20 Yrs</span><span>40 Yrs</span>
+          </div>
+        </div>
+
+        <!-- Optional Annual Step-Up -->
+        <div class="pt-2 border-t border-slate-100">
+          <div class="flex justify-between items-center mb-2">
+            <div>
+              <label for="stepUpInput" class="text-sm font-semibold text-slate-700">Annual Step-Up (Optional)</label>
+              <p class="text-[11px] text-slate-400">Increase your monthly SIP each year</p>
+            </div>
+            <div class="flex items-center bg-slate-50 border border-slate-200 rounded-xl px-3 py-1.5 focus-within:ring-2 focus-within:ring-blue-500 focus-within:bg-white">
+              <input id="stepUpInput" type="number" min="0" max="25" step="1" value="0"
+                class="w-14 text-right font-bold text-[#0f2744] bg-transparent text-sm focus:outline-none" />
+              <span class="text-sm font-semibold text-slate-400 ml-1">%</span>
+            </div>
+          </div>
+          <input id="stepUpSlider" type="range" min="0" max="25" step="1" value="0" class="w-full" />
+        </div>
+
+        <!-- Assumptions & Formula -->
+        <div class="bg-slate-50 border border-slate-200/80 rounded-xl p-4 text-xs text-slate-600 space-y-1.5">
+          <p class="font-semibold text-slate-800">Formula & Key Assumptions</p>
+          <p>Monthly compounding at the start of each month: <code class="bg-white border border-slate-200 px-1.5 py-0.5 rounded text-[11px]">FV = P × [((1+r)^n - 1)/r] × (1+r)</code> (with <code class="bg-white border border-slate-200 px-1 py-0.5 rounded text-[11px]">r = R/12/100</code>).</p>
+          <p>Assumes a constant annual return and excludes expense ratios, exit loads, and capital gains taxes.</p>
+        </div>
+      </div>
+
+      <!-- Right: KPIs & Charts -->
+      <div class="lg:col-span-7 bg-white rounded-2xl border border-slate-200/90 p-5 sm:p-6 shadow-sm flex flex-col justify-between space-y-6">
+        <!-- KPI Cards -->
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3.5">
+          <div class="rounded-xl p-4 bg-slate-50 border border-slate-200/80">
+            <p class="text-xs font-medium text-slate-500">Total Invested</p>
+            <p id="outInvested" class="text-xl font-extrabold text-slate-900 mt-1">₹6,00,000</p>
+          </div>
+          <div class="rounded-xl p-4 bg-emerald-50/80 border border-emerald-200">
+            <p class="text-xs font-medium text-emerald-700">Est. Wealth Gained</p>
+            <p id="outGain" class="text-xl font-extrabold text-emerald-700 mt-1">₹5,61,695</p>
+          </div>
+          <div class="rounded-xl p-4 bg-gradient-to-br from-[#0f2744] to-[#1e40af] text-white shadow-sm">
+            <p class="text-xs font-medium text-blue-100">Estimated Total Corpus</p>
+            <p id="outTotal" class="text-xl font-extrabold mt-1">₹11,61,695</p>
+          </div>
+        </div>
+
+        <!-- Chart Switcher -->
+        <div class="flex items-center justify-between gap-2 border-b border-slate-100 pb-3">
+          <span class="text-xs font-semibold uppercase tracking-wider text-slate-400">Visual Breakdown</span>
+          <div class="inline-flex rounded-lg bg-slate-100 p-1">
+            <button type="button" id="tabGrowth" class="chart-tab px-3 py-1 text-xs font-semibold rounded-md bg-white text-[#0f2744] shadow-sm transition">Yearly Growth</button>
+            <button type="button" id="tabDoughnut" class="chart-tab px-3 py-1 text-xs font-semibold rounded-md text-slate-600 hover:text-slate-900 transition">Split Ratio</button>
+          </div>
+        </div>
+
+        <!-- Chart Container -->
+        <div class="relative h-72">
+          <canvas id="sipChart"></canvas>
+        </div>
+
+        <!-- Expandable Yearly Table Toggle -->
+        <div class="flex items-center justify-between pt-2 border-t border-slate-100">
+          <p class="text-xs text-slate-500">Wealth multiple: <strong id="wealthMultiple" class="text-slate-800">1.94x</strong> of invested capital</p>
+          <button type="button" id="toggleTableBtn" class="text-xs font-semibold text-blue-700 hover:text-blue-900 transition">
+            Show Year-by-Year Schedule ↓
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Year-by-Year Schedule (Collapsible) -->
+    <section id="scheduleSection" class="hidden bg-white rounded-2xl border border-slate-200/90 p-5 sm:p-6 shadow-sm">
+      <h2 class="text-base font-bold text-slate-900 mb-3">Illustrative Year-by-Year Projection</h2>
+      <div class="overflow-x-auto">
+        <table class="w-full text-left border-collapse text-sm">
+          <thead>
+            <tr class="border-b border-slate-200 text-xs uppercase text-slate-500 bg-slate-50">
+              <th class="py-2.5 px-3 rounded-tl-lg">Year</th>
+              <th class="py-2.5 px-3">Annual SIP</th>
+              <th class="py-2.5 px-3">Cumulative Invested</th>
+              <th class="py-2.5 px-3">Est. Returns</th>
+              <th class="py-2.5 px-3 rounded-tr-lg">Projected Value</th>
+            </tr>
+          </thead>
+          <tbody id="scheduleBody" class="divide-y divide-slate-100 text-slate-700"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- Educational Next Step -->
+    <section class="bg-gradient-to-r from-[#0f2744] to-[#1e3a8a] rounded-2xl p-6 text-white shadow-sm flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+      <div>
+        <h2 class="text-lg font-bold">Ready to Understand Mutual Fund Selection?</h2>
+        <p class="text-sm text-blue-100 mt-1">Explore Finowings Academy guides on expense ratios, index funds, and goal-based SIP planning.</p>
+      </div>
+      <button id="nextStepBtn" type="button" class="px-5 py-2.5 bg-white text-[#0f2744] hover:bg-blue-50 text-sm font-bold rounded-xl shadow-sm transition shrink-0">
+        Explore Mutual Fund Guide
+      </button>
+    </section>
+
+    <div id="nextStepToast" class="hidden bg-blue-50 border border-blue-200 text-blue-900 text-xs rounded-xl p-3.5">
+      <strong>Prototype Action:</strong> On the live Finowings site, this CTA navigates to <strong>/mutual-fund.php</strong> or opens a consent-based guidance enquiry.
+    </div>
+
+    <!-- Disclaimer -->
+    <footer class="text-xs text-slate-500 border-t border-slate-200 pt-4 leading-relaxed">
+      <strong>Educational Disclaimer:</strong> This SIP calculator is provided strictly for educational and illustrative purposes. Mutual fund investments are subject to market risks. Projections are mathematical estimates based on user inputs and do not constitute guaranteed returns or personalised investment advice.
+    </footer>
+  </main>
+
+  <script>
+    const formatINR = (num) => "₹" + Math.round(num).toLocaleString("en-IN");
+
+    const sipInput = document.getElementById("sipAmountInput");
+    const sipSlider = document.getElementById("sipAmountSlider");
+    const rateInput = document.getElementById("returnRateInput");
+    const rateSlider = document.getElementById("returnRateSlider");
+    const tenureInput = document.getElementById("tenureInput");
+    const tenureSlider = document.getElementById("tenureSlider");
+    const stepUpInput = document.getElementById("stepUpInput");
+    const stepUpSlider = document.getElementById("stepUpSlider");
+
+    const outInvested = document.getElementById("outInvested");
+    const outGain = document.getElementById("outGain");
+    const outTotal = document.getElementById("outTotal");
+    const wealthMultiple = document.getElementById("wealthMultiple");
+    const scheduleBody = document.getElementById("scheduleBody");
+
+    let chartMode = "growth";
+    let chartInstance = null;
+
+    function computeSchedule(monthly, annualRate, years, stepUpPct) {
+      const baseP = Math.max(0, Number(monthly) || 0);
+      const r = Math.max(0, Number(annualRate) || 0) / 12 / 100;
+      const totalYears = Math.min(40, Math.max(1, Math.round(Number(years) || 1)));
+      const stepFactor = 1 + Math.max(0, Number(stepUpPct) || 0) / 100;
+
+      let balance = 0;
+      let cumulativeInvested = 0;
+      let currentMonthly = baseP;
+      const yearlyData = [];
+
+      for (let y = 1; y <= totalYears; y++) {
+        for (let m = 1; m <= 12; m++) {
+          cumulativeInvested += currentMonthly;
+          balance = (balance + currentMonthly) * (1 + r);
+        }
+        yearlyData.push({
+          year: y,
+          monthlySip: currentMonthly,
+          invested: cumulativeInvested,
+          gain: Math.max(0, balance - cumulativeInvested),
+          total: balance
+        });
+        currentMonthly = currentMonthly * stepFactor;
+      }
+
+      const last = yearlyData[yearlyData.length - 1];
+      return {
+        invested: last.invested,
+        gain: last.gain,
+        total: last.total,
+        yearlyData
+      };
+    }
+
+    function renderChart(data) {
+      if (typeof Chart === "undefined") return;
+      const ctx = document.getElementById("sipChart").getContext("2d");
+      if (chartInstance) {
+        chartInstance.destroy();
+      }
+
+      if (chartMode === "doughnut") {
+        chartInstance = new Chart(ctx, {
+          type: "doughnut",
+          data: {
+            labels: ["Total Invested", "Est. Wealth Gained"],
+            datasets: [{
+              data: [Math.round(data.invested), Math.round(data.gain)],
+              backgroundColor: ["#0f2744", "#10b981"],
+              borderWidth: 0,
+              hoverOffset: 6
+            }]
+          },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            cutout: "66%",
+            plugins: {
+              legend: { position: "bottom", labels: { usePointStyle: true, padding: 16 } }
+            }
+          }
+        });
+      } else {
+        chartInstance = new Chart(ctx, {
+          type: "bar",
+          data: {
+            labels: data.yearlyData.map((d) => "Yr " + d.year),
+            datasets: [
+              {
+                label: "Invested",
+                data: data.yearlyData.map((d) => Math.round(d.invested)),
+                backgroundColor: "#0f2744",
+                borderRadius: 4
+              },
+              {
+                label: "Est. Returns",
+                data: data.yearlyData.map((d) => Math.round(d.gain)),
+                backgroundColor: "#10b981",
+                borderRadius: 4
+              }
+            ]
+          },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            scales: {
+              x: { stacked: true, grid: { display: false } },
+              y: {
+                stacked: true,
+                ticks: {
+                  callback: (v) => "₹" + (v >= 100000 ? (v / 100000).toFixed(1) + "L" : v.toLocaleString("en-IN"))
+                }
+              }
+            },
+            plugins: {
+              legend: { position: "bottom", labels: { usePointStyle: true, padding: 16 } }
+            }
+          }
+        });
+      }
+    }
+
+    function updateUI() {
+      const result = computeSchedule(
+        sipInput.value,
+        rateInput.value,
+        tenureInput.value,
+        stepUpInput.value
+      );
+
+      outInvested.textContent = formatINR(result.invested);
+      outGain.textContent = formatINR(result.gain);
+      outTotal.textContent = formatINR(result.total);
+      const mult = result.invested > 0 ? (result.total / result.invested).toFixed(2) : "0.00";
+      wealthMultiple.textContent = mult + "x";
+
+      scheduleBody.innerHTML = result.yearlyData.map((row) => `
+        <tr class="hover:bg-slate-50/80">
+          <td class="py-2 px-3 font-semibold text-slate-900">Year ${row.year}</td>
+          <td class="py-2 px-3">${formatINR(row.monthlySip)}/mo</td>
+          <td class="py-2 px-3">${formatINR(row.invested)}</td>
+          <td class="py-2 px-3 text-emerald-700 font-medium">${formatINR(row.gain)}</td>
+          <td class="py-2 px-3 font-bold text-[#0f2744]">${formatINR(row.total)}</td>
+        </tr>
+      `).join("");
+
+      renderChart(result);
+    }
+
+    function syncPair(inputEl, sliderEl) {
+      inputEl.addEventListener("input", () => {
+        sliderEl.value = inputEl.value;
+        updateUI();
+      });
+      sliderEl.addEventListener("input", () => {
+        inputEl.value = sliderEl.value;
+        updateUI();
+      });
+    }
+
+    syncPair(sipInput, sipSlider);
+    syncPair(rateInput, rateSlider);
+    syncPair(tenureInput, tenureSlider);
+    syncPair(stepUpInput, stepUpSlider);
+
+    const presets = {
+      "1": { sip: 5000, rate: 12, years: 10, step: 0 },
+      "2": { sip: 10000, rate: 15, years: 15, step: 0 },
+      "3": { sip: 2500, rate: 8, years: 5, step: 0 }
+    };
+
+    document.querySelectorAll(".preset-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const p = presets[btn.dataset.preset];
+        if (!p) return;
+        sipInput.value = sipSlider.value = p.sip;
+        rateInput.value = rateSlider.value = p.rate;
+        tenureInput.value = tenureSlider.value = p.years;
+        stepUpInput.value = stepUpSlider.value = p.step;
+        updateUI();
+      });
+    });
+
+    const tabGrowth = document.getElementById("tabGrowth");
+    const tabDoughnut = document.getElementById("tabDoughnut");
+
+    function setTab(mode) {
+      chartMode = mode;
+      if (mode === "growth") {
+        tabGrowth.className = "chart-tab px-3 py-1 text-xs font-semibold rounded-md bg-white text-[#0f2744] shadow-sm transition";
+        tabDoughnut.className = "chart-tab px-3 py-1 text-xs font-semibold rounded-md text-slate-600 hover:text-slate-900 transition";
+      } else {
+        tabDoughnut.className = "chart-tab px-3 py-1 text-xs font-semibold rounded-md bg-white text-[#0f2744] shadow-sm transition";
+        tabGrowth.className = "chart-tab px-3 py-1 text-xs font-semibold rounded-md text-slate-600 hover:text-slate-900 transition";
+      }
+      updateUI();
+    }
+
+    tabGrowth.addEventListener("click", () => setTab("growth"));
+    tabDoughnut.addEventListener("click", () => setTab("doughnut"));
+
+    const toggleTableBtn = document.getElementById("toggleTableBtn");
+    const scheduleSection = document.getElementById("scheduleSection");
+    toggleTableBtn.addEventListener("click", () => {
+      const hidden = scheduleSection.classList.toggle("hidden");
+      toggleTableBtn.textContent = hidden ? "Show Year-by-Year Schedule ↓" : "Hide Year-by-Year Schedule ↑";
+    });
+
+    document.getElementById("nextStepBtn").addEventListener("click", () => {
+      document.getElementById("nextStepToast").classList.toggle("hidden");
+    });
+
+    window.addEventListener("load", updateUI);
+  </script>
+</body>
+</html>
